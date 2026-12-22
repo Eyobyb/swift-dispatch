@@ -31,7 +31,7 @@ x-api-env: &api-env
   APP_URL: https://${API_DOMAIN:?Set API_DOMAIN in .env.prod}
   CONSOLE_HOST: https://${CONSOLE_DOMAIN:?Set CONSOLE_DOMAIN in .env.prod}
   SESSION_DOMAIN: ${API_DOMAIN}
-  DATABASE_URL: "mysql://fleetbase:${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env.prod}@database/fleetbase"
+  DATABASE_URL: "mysql://${MYSQL_USER:-fleetbase}:${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env.prod}@database/${MYSQL_DATABASE:-fleetbase}"
   QUEUE_CONNECTION: redis
   CACHE_DRIVER: redis
   CACHE_PATH: /fleetbase/api/storage/framework/cache
@@ -188,7 +188,7 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env.prod}"
       MYSQL_DATABASE: ${MYSQL_DATABASE:-fleetbase}
-      MYSQL_USER: fleetbase
+      MYSQL_USER: ${MYSQL_USER:-fleetbase}
       MYSQL_PASSWORD: "${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env.prod}"
       MYSQL_ALLOW_EMPTY_PASSWORD: "no"
     volumes:

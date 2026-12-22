@@ -87,7 +87,7 @@ cp .env.prod.example .env.prod
 Edit `.env.prod` and fill in:
 
 - [ ] `CONSOLE_DOMAIN` and `API_DOMAIN` — the two DNS names from step 1.
-- [ ] `APP_KEY` — `openssl rand -base64 32`.
+- [ ] `APP_KEY` — `base64:$(openssl rand -base64 32)` (keep the `base64:` prefix — Laravel requires it).
 - [ ] `MYSQL_PASSWORD` and `MYSQL_ROOT_PASSWORD` — `openssl rand -hex 24` each (hex is URL-safe, which `DATABASE_URL` requires).
 - [ ] Socket auth: leave `SOCKETCLUSTER_AUTH_ENABLED=false` for the initial rollout (see step 8).
 - [ ] Mail: set `MAIL_MAILER=smtp` and the `MAIL_*` values for a real provider when ready to send mail; `log` silently discards until then.
@@ -161,7 +161,7 @@ Keep these safe **off the server** (encrypted object storage or another machine)
 
 - [ ] `.env.prod` — without `APP_KEY` and the database passwords, backups cannot be restored. **This is the most important file.**
 - [ ] Database dump, nightly:
-      `docker compose -f docker-compose.prod.yml --env-file .env.prod exec -T database mysqldump -ufleetbase -p"$MYSQL_PASSWORD" fleetbase | gzip > backup-$(date +%F).sql.gz`
+      `docker compose -f docker-compose.prod.yml --env-file .env.prod exec -T database sh -c 'mysqldump -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' | gzip > backup-$(date +%F).sql.gz`
 - [ ] Uploaded files and extension data: the `api_storage` volume (`/fleetbase/api/storage/app`).
 - [ ] Installed extensions manifest: `api_extensions` volume's `composer.json` / `composer.lock` (vendor is reinstalled from those on upgrade).
 
